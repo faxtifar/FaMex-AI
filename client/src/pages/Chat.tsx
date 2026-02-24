@@ -5,19 +5,35 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { trpc } from "@/lib/trpc";
-import { Loader2, Plus, Send, Image as ImageIcon, Trash2 } from "lucide-react";
+import {
+  Loader2,
+  Plus,
+  Send,
+  Image as ImageIcon,
+  Trash2,
+  Search,
+  Settings,
+  BookMarked,
+  Clock,
+  Share2,
+  Copy,
+  RefreshCw,
+  Home,
+  LogOut,
+} from "lucide-react";
 import { toast } from "sonner";
 import { useLocation } from "wouter";
 import { Streamdown } from "streamdown";
 
 export default function Chat() {
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, logout } = useAuth();
   const [, navigate] = useLocation();
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
-  const [selectedModels, setSelectedModels] = useState<string[]>(["gpt-4", "claude-3"]);
+  const [selectedModels, setSelectedModels] = useState<string[]>(["model1", "model2"]);
   const [isLoading, setIsLoading] = useState(false);
   const [uploadedImages, setUploadedImages] = useState<Array<{ url: string; mimeType: string }>>([]);
+  const [searchQuery, setSearchQuery] = useState("");
 
   // Queries
   const { data: sessions } = trpc.chat.getSessions.useQuery(undefined, {
@@ -34,16 +50,14 @@ export default function Chat() {
     { enabled: !!messages && messages.length > 0 }
   );
 
-  const { data: availableModels } = trpc.models.getAvailable.useQuery();
-
   // Mutations
   const createSessionMutation = trpc.chat.createSession.useMutation({
     onSuccess: (data) => {
       setSessionId(data.sessionId);
-      toast.success("Chat session created");
+      toast.success("Новый чат создан");
     },
     onError: () => {
-      toast.error("Failed to create chat session");
+      toast.error("Ошибка при создании чата");
     },
   });
 
@@ -53,17 +67,16 @@ export default function Chat() {
       setUploadedImages([]);
     },
     onError: () => {
-      toast.error("Failed to send message");
+      toast.error("Ошибка при отправке сообщения");
     },
   });
 
   const queryModelsMutation = trpc.chat.queryModels.useMutation({
     onSuccess: () => {
-      toast.success("Got responses from all models");
       setIsLoading(false);
     },
     onError: () => {
-      toast.error("Failed to query models");
+      toast.error("Ошибка при запросе к моделям");
       setIsLoading(false);
     },
   });
@@ -82,7 +95,7 @@ export default function Chat() {
 
   const handleCreateNewChat = () => {
     createSessionMutation.mutate({
-      title: `Chat ${new Date().toLocaleString()}`,
+      title: `Чат ${new Date().toLocaleString("ru-RU")}`,
       selectedModels,
     });
   };
@@ -92,15 +105,13 @@ export default function Chat() {
 
     try {
       setIsLoading(true);
-      
-      // Send user message
+
       const messageResponse = await sendMessageMutation.mutateAsync({
         sessionId,
         content: message,
         images: uploadedImages.length > 0 ? uploadedImages : undefined,
       });
 
-      // Query all models
       await queryModelsMutation.mutateAsync({
         sessionId,
         messageId: messageResponse.messageId,
@@ -121,7 +132,7 @@ export default function Chat() {
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
       const reader = new FileReader();
-      
+
       reader.onload = (event) => {
         const base64 = event.target?.result as string;
         setUploadedImages((prev) => [
@@ -132,10 +143,14 @@ export default function Chat() {
           },
         ]);
       };
-      
+
       reader.readAsDataURL(file);
     }
   };
+
+  const filteredSessions = sessions?.filter((s) =>
+    s.title?.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   if (!isAuthenticated) {
     return null;
@@ -143,36 +158,86 @@ export default function Chat() {
 
   return (
     <div className="flex h-screen bg-background">
-      {/* Sidebar */}
-      <div className="w-64 border-r border-border bg-muted/30 flex flex-col">
+      {/* Sidebar Navigation */}
+      <div className="w-16 border-r border-border bg-card flex flex-col items-center py-4 gap-4">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => navigate("/")}
+          className="nav-icon"
+        >
+          <Home className="h-5 w-5" />
+        </Button>
+
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={handleCreateNewChat}
+          disabled={createSessionMutation.isPending}
+          className="nav-icon"
+        >
+          <Plus className="h-5 w-5" />
+        </Button>
+
+        <Button variant="ghost" size="icon" className="nav-icon">
+          <Search className="h-5 w-5" />
+        </Button>
+
+        <Button variant="ghost" size="icon" className="nav-icon">
+          <BookMarked className="h-5 w-5" />
+        </Button>
+
+        <Button variant="ghost" size="icon" className="nav-icon">
+          <Clock className="h-5 w-5" />
+        </Button>
+
+        <div className="flex-1" />
+
+        <Button variant="ghost" size="icon" className="nav-icon">
+          <Settings className="h-5 w-5" />
+        </Button>
+
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => logout()}
+          className="nav-icon text-destructive hover:text-destructive"
+        >
+          <LogOut className="h-5 w-5" />
+        </Button>
+      </div>
+
+      {/* Chat Sidebar */}
+      <div className="w-64 border-r border-border bg-card/50 flex flex-col">
         <div className="p-4 border-b border-border">
-          <Button onClick={handleCreateNewChat} className="w-full gap-2" disabled={createSessionMutation.isPending}>
-            <Plus className="h-4 w-4" />
-            New Chat
-          </Button>
+          <Input
+            placeholder="Поиск чатов..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="bg-muted border-border"
+          />
         </div>
 
-        <div className="flex-1 overflow-y-auto p-4 space-y-2">
-          {sessions?.map((session) => (
+        <div className="flex-1 overflow-y-auto p-2 space-y-1">
+          {filteredSessions?.map((session) => (
             <button
               key={session.id}
               onClick={() => setSessionId(session.id)}
-              className={`w-full text-left px-3 py-2 rounded-lg text-sm smooth-transition ${
+              className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors truncate ${
                 sessionId === session.id
-                  ? "bg-accent text-accent-foreground"
+                  ? "bg-accent/20 text-accent"
                   : "hover:bg-muted text-foreground"
               }`}
+              title={session.title || ""}
             >
-              <div className="truncate font-medium">{session.title}</div>
-              <div className="text-xs opacity-70 truncate">{session.selectedModels.join(", ")}</div>
+              {session.title || "Чат"}
             </button>
           ))}
         </div>
 
-        <div className="p-4 border-t border-border text-xs text-muted-foreground">
-          <div className="font-semibold mb-2">User</div>
-          <div>{user?.name}</div>
-          <div>{user?.email}</div>
+        <div className="p-4 border-t border-border text-xs text-muted-foreground space-y-2">
+          <div className="font-semibold">{user?.name}</div>
+          <div className="truncate">{user?.email}</div>
         </div>
       </div>
 
@@ -181,10 +246,12 @@ export default function Chat() {
         {!sessionId ? (
           <div className="flex-1 flex items-center justify-center">
             <div className="text-center space-y-4">
-              <h2 className="text-2xl font-bold">No chat selected</h2>
-              <p className="text-muted-foreground">Create a new chat to get started</p>
+              <h2 className="text-2xl font-bold">Начни новый чат</h2>
+              <p className="text-muted-foreground">
+                Нажми кнопку + чтобы создать новый чат
+              </p>
               <Button onClick={handleCreateNewChat} disabled={createSessionMutation.isPending}>
-                Create New Chat
+                Создать чат
               </Button>
             </div>
           </div>
@@ -193,15 +260,18 @@ export default function Chat() {
             {/* Messages */}
             <div className="flex-1 overflow-y-auto p-6 space-y-4">
               {messages?.map((msg) => (
-                <div key={msg.id} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
+                <div
+                  key={msg.id}
+                  className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
+                >
                   <div
                     className={`max-w-2xl rounded-lg p-4 ${
                       msg.role === "user"
-                        ? "bg-accent text-accent-foreground"
-                        : "bg-muted text-foreground"
+                        ? "bg-accent/20 text-foreground"
+                        : "bg-card text-foreground"
                     }`}
                   >
-                    <div className="whitespace-pre-wrap">{msg.content}</div>
+                    <div className="whitespace-pre-wrap text-sm">{msg.content}</div>
                     {msg.images && msg.images.length > 0 && (
                       <div className="mt-3 flex gap-2 flex-wrap">
                         {msg.images.map((img, idx) => (
@@ -209,7 +279,7 @@ export default function Chat() {
                             key={idx}
                             src={img.url}
                             alt="uploaded"
-                            className="h-24 w-24 rounded object-cover"
+                            className="h-20 w-20 rounded object-cover"
                           />
                         ))}
                       </div>
@@ -221,22 +291,50 @@ export default function Chat() {
               {/* Model Responses */}
               {responses && responses.length > 0 && (
                 <div className="mt-6 space-y-4">
-                  <div className="text-sm font-semibold text-muted-foreground">Model Responses</div>
                   <div className="grid gap-4 md:grid-cols-2">
                     {responses.map((response) => (
-                      <Card key={response.id} className="p-4">
+                      <Card
+                        key={response.id}
+                        className="p-4 bg-card/50 border-border hover:border-accent/50 transition-colors"
+                      >
                         <div className="flex items-center justify-between mb-3">
-                          <div className="font-semibold text-sm">{response.modelName}</div>
                           <div className="text-xs text-muted-foreground">
                             {response.generationTime}ms
                           </div>
+                          <div className="flex gap-2">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-6 w-6"
+                              onClick={() => {
+                                navigator.clipboard.writeText(response.content);
+                                toast.success("Скопировано");
+                              }}
+                            >
+                              <Copy className="h-3 w-3" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-6 w-6"
+                            >
+                              <Share2 className="h-3 w-3" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-6 w-6"
+                            >
+                              <RefreshCw className="h-3 w-3" />
+                            </Button>
+                          </div>
                         </div>
-                        <div className="prose prose-sm dark:prose-invert max-w-none mb-3">
+                        <div className="prose prose-sm dark:prose-invert max-w-none mb-3 text-xs">
                           <Streamdown>{response.content}</Streamdown>
                         </div>
                         {response.totalTokens && (
                           <div className="text-xs text-muted-foreground">
-                            Tokens: {response.totalTokens}
+                            Токены: {response.totalTokens}
                           </div>
                         )}
                       </Card>
@@ -253,7 +351,7 @@ export default function Chat() {
             </div>
 
             {/* Input Area */}
-            <div className="border-t border-border bg-muted/30 p-4">
+            <div className="border-t border-border bg-card/50 p-4">
               {uploadedImages.length > 0 && (
                 <div className="mb-4 flex gap-2 flex-wrap">
                   {uploadedImages.map((img, idx) => (
@@ -295,8 +393,8 @@ export default function Chat() {
                 <Textarea
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Type your message..."
-                  className="resize-none"
+                  placeholder="Что ты хочешь спросить?"
+                  className="resize-none bg-muted border-border"
                   rows={3}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && e.ctrlKey) {
@@ -316,7 +414,7 @@ export default function Chat() {
               </div>
 
               <div className="mt-2 text-xs text-muted-foreground">
-                Ctrl+Enter to send • Selected models: {selectedModels.join(", ")}
+                Ctrl+Enter для отправки
               </div>
             </div>
           </>

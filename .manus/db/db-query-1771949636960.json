@@ -1,0 +1,13 @@
+{
+  "query": "DROP TABLE IF EXISTS aiModels; DROP TABLE IF EXISTS chatSessions; DROP TABLE IF EXISTS messages; DROP TABLE IF EXISTS modelResponses; DROP TABLE IF EXISTS savedResponses; DROP TABLE IF EXISTS users; SHOW TABLES;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user D3L2fTLXXmiAGNV.ee07eb99f11d --database 4EaziztXQntTWRmicDzwwE --execute DROP TABLE IF EXISTS aiModels; DROP TABLE IF EXISTS chatSessions; DROP TABLE IF EXISTS messages; DROP TABLE IF EXISTS modelResponses; DROP TABLE IF EXISTS savedResponses; DROP TABLE IF EXISTS users; SHOW TABLES;",
+  "rows": [
+    {
+      "Tables_in_4EaziztXQntTWRmicDzwwE": "__drizzle_migrations"
+    }
+  ],
+  "messages": [],
+  "stdout": "Tables_in_4EaziztXQntTWRmicDzwwE\n__drizzle_migrations\n",
+  "stderr": "",
+  "execution_time_ms": 2191
+}

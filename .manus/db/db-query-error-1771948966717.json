@@ -1,0 +1,27 @@
+{
+  "query": "DESCRIBE users; DESCRIBE chatSessions; DESCRIBE messages; DESCRIBE modelResponses;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user D3L2fTLXXmiAGNV.ee07eb99f11d --database 4EaziztXQntTWRmicDzwwE --execute DESCRIBE users; DESCRIBE chatSessions; DESCRIBE messages; DESCRIBE modelResponses;",
+  "returncode": 1,
+  "logs": [
+    "Field\tType\tNull\tKey\tDefault\tExtra",
+    "id\tint(11)\tNO\tPRI\tNULL\tauto_increment",
+    "openId\tvarchar(64)\tNO\tUNI\tNULL\t",
+    "name\ttext\tYES\t\tNULL\t",
+    "email\tvarchar(320)\tYES\t\tNULL\t",
+    "loginMethod\tvarchar(64)\tYES\t\tNULL\t",
+    "role\tenum('user','admin')\tNO\t\tuser\t",
+    "createdAt\ttimestamp\tNO\t\tCURRENT_TIMESTAMP\t",
+    "updatedAt\ttimestamp\tNO\t\tCURRENT_TIMESTAMP\tDEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+    "lastSignedIn\ttimestamp\tNO\t\tCURRENT_TIMESTAMP\t",
+    "Field\tType\tNull\tKey\tDefault\tExtra",
+    "id\tvarchar(64)\tNO\tPRI\tNULL\t",
+    "userId\tint(11)\tNO\t\tNULL\t",
+    "title\ttext\tYES\t\tNULL\t",
+    "description\ttext\tYES\t\tNULL\t",
+    "selectedModels\tjson\tNO\t\tNULL\t",
+    "createdAt\ttimestamp\tNO\t\tCURRENT_TIMESTAMP\t",
+    "updatedAt\ttimestamp\tNO\t\tCURRENT_TIMESTAMP\tDEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+    "isArchived\ttinyint(1)\tNO\t\t0",
+    "ERROR 1146 (42S02) at line 1: Table '4eaziztxqnttwrmicdzwwe.messages' doesn't exist"
+  ]
+}

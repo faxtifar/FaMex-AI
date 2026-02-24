@@ -1,0 +1,22 @@
+{
+  "query": "SHOW TABLES;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user D3L2fTLXXmiAGNV.ee07eb99f11d --database 4EaziztXQntTWRmicDzwwE --execute SHOW TABLES;",
+  "rows": [
+    {
+      "Tables_in_4EaziztXQntTWRmicDzwwE": "__drizzle_migrations"
+    },
+    {
+      "Tables_in_4EaziztXQntTWRmicDzwwE": "aiModels"
+    },
+    {
+      "Tables_in_4EaziztXQntTWRmicDzwwE": "chatSessions"
+    },
+    {
+      "Tables_in_4EaziztXQntTWRmicDzwwE": "users"
+    }
+  ],
+  "messages": [],
+  "stdout": "Tables_in_4EaziztXQntTWRmicDzwwE\n__drizzle_migrations\naiModels\nchatSessions\nusers\n",
+  "stderr": "",
+  "execution_time_ms": 86
+}

@@ -179,21 +179,44 @@ export default function Chat() {
           <Plus className="h-5 w-5" />
         </Button>
 
-        <Button variant="ghost" size="icon" className="nav-icon">
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          className="nav-icon"
+          onClick={() => {
+            const query = prompt("Введите поиск:");
+            if (query) setSearchQuery(query);
+          }}
+        >
           <Search className="h-5 w-5" />
         </Button>
 
-        <Button variant="ghost" size="icon" className="nav-icon">
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          className="nav-icon"
+          onClick={() => navigate("/library")}
+        >
           <BookMarked className="h-5 w-5" />
         </Button>
 
-        <Button variant="ghost" size="icon" className="nav-icon">
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          className="nav-icon"
+          onClick={() => navigate("/history")}
+        >
           <Clock className="h-5 w-5" />
         </Button>
 
         <div className="flex-1" />
 
-        <Button variant="ghost" size="icon" className="nav-icon">
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          className="nav-icon"
+          onClick={() => navigate("/settings")}
+        >
           <Settings className="h-5 w-5" />
         </Button>
 
@@ -233,11 +256,6 @@ export default function Chat() {
               {session.title || "Чат"}
             </button>
           ))}
-        </div>
-
-        <div className="p-4 border-t border-border text-xs text-muted-foreground space-y-2">
-          <div className="font-semibold">{user?.name}</div>
-          <div className="truncate">{user?.email}</div>
         </div>
       </div>
 
@@ -302,31 +320,42 @@ export default function Chat() {
                             {response.generationTime}ms
                           </div>
                           <div className="flex gap-2">
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-6 w-6"
-                              onClick={() => {
-                                navigator.clipboard.writeText(response.content);
-                                toast.success("Скопировано");
-                              }}
-                            >
-                              <Copy className="h-3 w-3" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-6 w-6"
-                            >
-                              <Share2 className="h-3 w-3" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-6 w-6"
-                            >
-                              <RefreshCw className="h-3 w-3" />
-                            </Button>
+                          <button
+                            onClick={() => {
+                              navigator.clipboard.writeText(response.content);
+                              toast.success("Скопировано");
+                            }}
+                            className="p-1 hover:bg-muted rounded transition-colors"
+                            title="Копировать"
+                          >
+                            <Copy className="h-3 w-3" />
+                          </button>
+                          <button
+                            onClick={() => {
+                              const url = `${window.location.origin}?shared=${btoa(response.content)}`;
+                              navigator.clipboard.writeText(url);
+                              toast.success("Ссылка скопирована");
+                            }}
+                            className="p-1 hover:bg-muted rounded transition-colors"
+                            title="Поделиться"
+                          >
+                            <Share2 className="h-3 w-3" />
+                          </button>
+                          <button
+                            onClick={() => {
+                              queryModelsMutation.mutate({
+                                sessionId,
+                                messageId: messages?.[messages.length - 1]?.id || "",
+                                userMessage: message,
+                                modelIds: selectedModels,
+                                images: uploadedImages.length > 0 ? uploadedImages : undefined,
+                              });
+                            }}
+                            className="p-1 hover:bg-muted rounded transition-colors"
+                            title="Регенерировать"
+                          >
+                            <RefreshCw className="h-3 w-3" />
+                          </button>
                           </div>
                         </div>
                         <div className="prose prose-sm dark:prose-invert max-w-none mb-3 text-xs">

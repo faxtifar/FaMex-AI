@@ -81,17 +81,13 @@ export default function Chat() {
     },
   });
 
-  // Initialize
+  // Initialize - removed auto-load of first session
   useEffect(() => {
     if (!isAuthenticated) {
       navigate("/");
       return;
     }
-
-    if (!sessionId && sessions && sessions.length > 0) {
-      setSessionId(sessions[0].id);
-    }
-  }, [isAuthenticated, sessions, sessionId, navigate]);
+  }, [isAuthenticated, navigate]);
 
   const handleCreateNewChat = () => {
     createSessionMutation.mutate({
@@ -246,10 +242,10 @@ export default function Chat() {
             <button
               key={session.id}
               onClick={() => setSessionId(session.id)}
-              className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors truncate ${
+              className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-all duration-200 truncate hover:shadow-md active:scale-95 ${
                 sessionId === session.id
-                  ? "bg-accent/20 text-accent"
-                  : "hover:bg-muted text-foreground"
+                  ? "bg-accent/20 text-accent shadow-md shadow-accent/30"
+                  : "hover:bg-muted text-foreground hover:shadow-sm"
               }`}
               title={session.title || ""}
             >
@@ -325,18 +321,18 @@ export default function Chat() {
                               navigator.clipboard.writeText(response.content);
                               toast.success("Скопировано");
                             }}
-                            className="p-1 hover:bg-muted rounded transition-colors"
+                            className="p-1 hover:bg-muted rounded transition-all duration-200 hover:shadow-md active:scale-95"
                             title="Копировать"
                           >
                             <Copy className="h-3 w-3" />
                           </button>
                           <button
                             onClick={() => {
-                              const url = `${window.location.origin}?shared=${btoa(response.content)}`;
+                              const url = window.location.href;
                               navigator.clipboard.writeText(url);
                               toast.success("Ссылка скопирована");
                             }}
-                            className="p-1 hover:bg-muted rounded transition-colors"
+                            className="p-1 hover:bg-muted rounded transition-all duration-200 hover:shadow-md active:scale-95"
                             title="Поделиться"
                           >
                             <Share2 className="h-3 w-3" />
@@ -351,7 +347,7 @@ export default function Chat() {
                                 images: uploadedImages.length > 0 ? uploadedImages : undefined,
                               });
                             }}
-                            className="p-1 hover:bg-muted rounded transition-colors"
+                            className="p-1 hover:bg-muted rounded transition-all duration-200 hover:shadow-md active:scale-95"
                             title="Регенерировать"
                           >
                             <RefreshCw className="h-3 w-3" />
@@ -394,7 +390,7 @@ export default function Chat() {
                         onClick={() =>
                           setUploadedImages((prev) => prev.filter((_, i) => i !== idx))
                         }
-                        className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full p-1"
+                        className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full p-1 transition-all duration-200 hover:shadow-md active:scale-95"
                       >
                         <Trash2 className="h-3 w-3" />
                       </button>
